@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { requireAuth } from '../../utils/guard'
-import { getToken, logoutUser } from '../../utils/auth'
+import { API_URL, getToken, logoutUser } from '../../utils/auth'
 import { formatFileSize, shortHash } from '../../utils/format'
 import { Icon, Notice, PageHeader, Spinner } from '../../components/ui'
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute('/app/upload')({
 function uploadWithProgress(file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/file/upload')
+    xhr.open('POST', `${API_URL}/file/upload`)
     xhr.setRequestHeader('Authorization', `Bearer ${getToken()}`)
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total)
     xhr.upload.onload = () => onProgress(1)

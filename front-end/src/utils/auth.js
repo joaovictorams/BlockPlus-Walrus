@@ -8,6 +8,10 @@ import { useEffect, useState } from 'react'
 
 const KEYS = ['jwtToken', 'walletAddress', 'username']
 
+// Base URL of the API. Empty in development (the Vite proxy forwards /auth and /file);
+// in production set VITE_API_URL, e.g. https://blockplus-api.onrender.com
+export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
 function tokenPayload(token) {
   try {
     const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
@@ -72,7 +76,7 @@ async function errorMessage(response, fallback) {
 }
 
 export async function loginUser(username, password) {
-  const response = await fetch('/auth/login', {
+  const response = await fetch(`${API_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
@@ -85,7 +89,7 @@ export async function loginUser(username, password) {
 }
 
 export async function registerUser({ wallet, username, password, transactionHash }) {
-  const response = await fetch('/auth/register', {
+  const response = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ wallet, username, password, transactionHash }),
@@ -104,7 +108,7 @@ export async function apiFetch(url, options = {}) {
     logoutUser()
     throw new Error('Not signed in. Please log in again.')
   }
-  const response = await fetch(url, {
+  const response = await fetch(`${API_URL}${url}`, {
     ...options,
     headers: { ...options.headers, Authorization: `Bearer ${token}` },
   })

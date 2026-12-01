@@ -21,10 +21,10 @@ router.post('/register', async (req, res) => {
     if (typeof password !== 'string' || password.length < 6 || password.length > 200) {
         return res.status(400).json({ message: 'Password must be at least 6 characters.' })
     }
-    if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) {
+    if (await db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) {
         return res.status(409).json({ message: 'That username is already taken.' })
     }
-    if (transactionHash && db.prepare('SELECT 1 FROM users WHERE tx_digest = ?').get(transactionHash)) {
+    if (transactionHash && await db.prepare('SELECT 1 FROM users WHERE tx_digest = ?').get(transactionHash)) {
         return res.status(409).json({ message: 'This payment was already used to create an account.' })
     }
 
@@ -38,7 +38,7 @@ router.post('/register', async (req, res) => {
 
     try {
         const hashedPassword = bcrypt.hashSync(password, 10)
-        const result = db
+        const result = await db
             .prepare('INSERT INTO users (username, password, wallet, tx_digest) VALUES (?, ?, ?, ?)')
             .run(username, hashedPassword, wallet, transactionHash)
         const token = sign({ id: Number(result.lastInsertRowid), username })
@@ -52,14 +52,14 @@ router.post('/register', async (req, res) => {
     }
 })
 
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
     const { username, password } = req.body || {}
     if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
         return res.status(400).json({ message: 'Username and password are required.' })
     }
 
     try {
-        const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username)
+        const user = await db.prepare('SELECT * FROM users WHERE username = ?').get(username)
         // Same answer for unknown user and wrong password, so usernames can't be probed.
         if (!user || !bcrypt.compareSync(password, user.password)) {
             return res.status(401).json({ message: 'Invalid username or password.' })

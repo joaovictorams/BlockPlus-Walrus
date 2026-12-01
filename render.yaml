@@ -1,0 +1,38 @@
+# Render Blueprint for the Block+ API (free plan). The web app is deployed separately on Vercel.
+# Secrets marked "sync: false" are asked for in the Render dashboard when the Blueprint is created.
+services:
+  - type: web
+    name: blockplus-api
+    runtime: node
+    plan: free
+    rootDir: back-end
+    buildCommand: npm install
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.13.0"
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WALRUS_ENCRYPTION_KEY
+        sync: false
+      - key: SUI_SERVICE_WALLET
+        sync: false
+      - key: WALRUS_SEND_OBJECT_TO
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SUI_NETWORK
+        value: testnet
+      - key: WALRUS_PUBLISHER
+        value: https://publisher.walrus-testnet.walrus.space
+      - key: WALRUS_AGGREGATOR
+        value: https://aggregator.walrus-testnet.walrus.space
+      - key: WALRUS_EPOCHS
+        value: "5"
+      - key: REGISTRATION_FEE_SUI
+        value: "0.1"

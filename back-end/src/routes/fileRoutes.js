@@ -32,9 +32,14 @@ function walrusError(err, fallback) {
 }
 
 // Get all files for the authenticated user
-router.get('/', (req, res) => {
-    const files = db.prepare('SELECT * FROM file WHERE user_id = ? ORDER BY createdAt DESC, id DESC').all(req.userId)
-    res.json(files)
+router.get('/', async (req, res) => {
+    try {
+        const files = await db.prepare('SELECT * FROM file WHERE user_id = ? ORDER BY createdAt DESC, id DESC').all(req.userId)
+        res.json(files)
+    } catch (err) {
+        console.error('List files error:', err.message)
+        res.status(500).json({ error: 'Could not load your files.' })
+    }
 })
 
 // multer errors (e.g. file too large) as JSON instead of Express' HTML error page
@@ -81,7 +86,7 @@ router.post('/upload', singleFile, async (req, res) => {
         const objectId = created?.id || null
         const endEpoch = created?.storage?.endEpoch ?? certified?.endEpoch ?? null
 
-        db.prepare(`
+        await db.prepare(`
             INSERT INTO file (hash, user_id, size, original_filename, sui_object_id, end_epoch)
             VALUES (?, ?, ?, ?, ?, ?)
         `).run(blobId, req.userId, req.file.size, req.file.originalname, objectId, endEpoch)
@@ -122,7 +127,7 @@ router.get('/download/:hash', async (req, res) => {
     const { hash } = req.params
 
     try {
-        const file = db.prepare('SELECT * FROM file WHERE hash = ? AND user_id = ?').get(hash, req.userId)
+        const file = await db.prepare('SELECT * FROM file WHERE hash = ? AND user_id = ?').get(hash, req.userId)
         if (!file) {
             return res.status(404).json({ error: 'File not found' })
         }
@@ -183,14 +188,14 @@ async function deleteHandler(req, res) {
     const { hash } = req.params
 
     try {
-        const file = db.prepare('SELECT * FROM file WHERE hash = ? AND user_id = ?').get(hash, req.userId)
+        const file = await db.prepare('SELECT * FROM file WHERE hash = ? AND user_id = ?').get(hash, req.userId)
         if (!file) {
             return res.status(404).json({
                 error: 'File not found or you do not have permission to delete this file',
             })
         }
 
-        const result = db.prepare('DELETE FROM file WHERE hash = ? AND user_id = ?').run(hash, req.userId)
+        const result = await db.prepare('DELETE FROM file WHERE hash = ? AND user_id = ?').run(hash, req.userId)
         if (result.changes === 0) {
             throw new Error('Failed to delete file from database')
         }

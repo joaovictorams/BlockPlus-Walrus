@@ -12,6 +12,7 @@
   "license": "ISC",
   "description": "Block+ API using Walrus (Sui) decentralized storage",
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@mysten/sui": "2.38.0",
     "axios": "^1.13.2",
     "bcryptjs": "^2.4.3",

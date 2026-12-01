@@ -14,7 +14,10 @@ const PORT = process.env.PORT || 5000
 // Middleware
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
-app.use(cors())
+// CORS_ORIGIN: comma-separated list of allowed front-end origins (e.g. https://blockplus.vercel.app).
+// Unset = allow any origin (fine locally, where the Vite proxy is used anyway).
+const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean)
+app.use(cors({ origin: origins.length ? origins : true }))
 
 // Routes - APENAS API
 app.use('/auth', authRoutes)
