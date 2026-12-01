@@ -15,12 +15,13 @@
     "@mysten/sui": "2.38.0",
     "axios": "^1.13.2",
     "bcryptjs": "^2.4.3",
+    "buffer-equal-constant-time": "file:shims/buffer-equal-constant-time",
     "cors": "^2.8.5",
     "express": "^4.21.1",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2"
   },
   "overrides": {
-    "buffer-equal-constant-time": "file:./shims/buffer-equal-constant-time"
+    "buffer-equal-constant-time": "$buffer-equal-constant-time"
   }
 }
